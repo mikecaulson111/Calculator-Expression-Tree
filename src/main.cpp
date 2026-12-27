@@ -5,7 +5,7 @@
 using namespace std;
 
 int main() {
-    cout << "Welcome to my simple calculator, I have created this with 4 operations, + - * / as well as brackets, enjoy!" << endl;
+    cout << "Welcome to my simple calculator, I have created this with 5 operations, + - * / % as well as brackets, enjoy!" << endl;
     while (true) {
         CalcTree* tree = new CalcTree();
         string input;
