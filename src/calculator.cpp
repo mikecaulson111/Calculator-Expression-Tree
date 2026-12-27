@@ -1,6 +1,7 @@
 #include <string>
 #include <queue>
 #include <stack>
+#include <cmath>
 #include <iostream>
 #include <stdexcept>
 #include "calculator.hpp"
@@ -70,7 +71,7 @@ CalcTree::~CalcTree() { destroy(root); }
 */
 int precedence(char op) {
     if (op == '+' || op == '-') return 1;
-    if (op == '*' || op == '/') return 2;
+    if (op == '*' || op == '/' || op == '%') return 2;
     return 0;
 }
 
@@ -90,6 +91,7 @@ Operator toOperator(char c) {
         case '-': return Operator::subtract;
         case '*': return Operator::multiply;
         case '/': return Operator::divide;
+        case '%': return Operator::modulo;
     }
     throw invalid_argument("Unknown Operator");
 }
@@ -214,6 +216,9 @@ double evaluater(Node* root) {
     }
     if (root->operation == Operator::divide) {
         return leftVal / rightVal;
+    }
+    if (root->operation == Operator::modulo) {
+        return fmod(leftVal, rightVal);
     }
 
     return 0;

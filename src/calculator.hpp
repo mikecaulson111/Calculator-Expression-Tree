@@ -14,6 +14,7 @@ enum class Operator {
     subtract,
     multiply,
     divide,
+    modulo,
 };
 
 // remember PEMDAS
