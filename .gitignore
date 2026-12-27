@@ -1,0 +1,46 @@
+# Build outputs
+build/
+dist/
+*.o
+*.out
+
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/**/*.log
+
+# Editor and OS files
+*.swp
+*~
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Compiled object and dependency files
+*.o
+*.d
+
+# Precompiled headers and module artifacts
+*.gch
+*.pch
+
+# Libraries
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+
+# Executables and build directories
+*.out
+*.exe
+build/
+
+/calc

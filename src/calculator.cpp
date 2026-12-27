@@ -63,7 +63,7 @@ void CalcTree::destroy(Node* n) {
 /*
 * CalcTree destructor
 */
-CalcTree::~CalcTree() { cout << "inside" << endl; destroy(root); }
+CalcTree::~CalcTree() { destroy(root); }
 
 /*
 * Function to return precedence of an operator PEMDAS
