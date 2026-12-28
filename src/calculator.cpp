@@ -1,77 +1,37 @@
-#include <string>
-#include <queue>
-#include <stack>
+#include <cctype>
 #include <cmath>
 #include <iostream>
+#include <queue>
+#include <stack>
 #include <stdexcept>
+#include <string>
 #include "calculator.hpp"
 
 using namespace std;
 
+namespace {
 
-/*
-* Private function to insert node to correct spot with expected Operator
-*/
-bool CalcTree::insertNode(string value, Operator operation) {
-    Node* newNode = new Node();
-    newNode->operation = operation;
-    newNode->left = nullptr;
-    newNode->right = nullptr;
-    if (Operator::number == operation) {
-        newNode->value = stod(value);
-    }
-
-    if (root == nullptr) {
-        root = newNode;
-        return true;
-    }
-
-    queue<Node*> q;
-    q.push(root);
-
-    while(!q.empty()) {
-        Node* current = q.front();
-        q.pop();
-
-        if (current->left == nullptr) {
-            current->left = newNode;
-            return true;
-        } else {
-            q.push(current->left);
-        }
-
-        if (current->right == nullptr) {
-            current->right = newNode;
-            return true;
-        } else {
-            q.push(current->right);
-        }
-    }
-
-    return false;
-}
-
-/*
-* Private function to destroy a node and recursively call down left and right
-*/
-void CalcTree::destroy(Node* n) {
+void destroyNodes(Node* n) {
     if (!n) return;
-    destroy(n->left);
-    destroy(n->right);
+    destroyNodes(n->left);
+    destroyNodes(n->right);
     delete n;
 }
 
-/*
-* CalcTree destructor
-*/
-CalcTree::~CalcTree() { destroy(root); }
+void drainNodeStack(stack<Node*>& nodes) {
+    while (!nodes.empty()) {
+        destroyNodes(nodes.top());
+        nodes.pop();
+    }
+}
 
 /*
-* Function to return precedence of an operator PEMDAS
+* Function to return precedence of an operator (PEMDAS + unary ops)
 */
 int precedence(char op) {
     if (op == '+' || op == '-') return 1;
     if (op == '*' || op == '/' || op == '%') return 2;
+    if (op == '|' || op == '@') return 3;
     return 0;
 }
 
@@ -79,7 +39,8 @@ int precedence(char op) {
 * Function to check if a character is an accepted operator
 */
 bool isOperator(char c) {
-    return c == '+' || c == '-' || c == '*' || c == '/' || c == '%';
+    return c == '+' || c == '-' || c == '*' || c == '/' || c == '%' ||
+           c == '|' || c == '@';
 }
 
 /*
@@ -102,108 +63,246 @@ Operator toOperator(char c) {
 * Function to apply operator when needed
 */
 void applyOp(stack<Node*>& nodes, stack<char>& ops) {
-    if (ops.empty() || nodes.size() < 2) {
-        if (nodes.size() < 2 && (ops.top() != '|' && ops.top() != '@')) {
-            throw runtime_error("Malformed expression");
-        }
+    if (ops.empty()) {
+        throw runtime_error("Missing operator");
     }
 
     char op = ops.top();
     ops.pop();
 
-    Node* right;
-    if (op == '|' || op == '@') {
-        right = nullptr;
-    } else {
-        right = nodes.top(); nodes.pop();
+    if (op == '(') {
+        throw runtime_error("Mismatched parentheses");
     }
-    Node* left = nodes.top(); nodes.pop();
+
+    if (op == '|' || op == '@') {
+        if (nodes.empty()) {
+            throw runtime_error("Missing operand for unary operator");
+        }
+        Node* operand = nodes.top();
+        nodes.pop();
+
+        Node* opNode = new Node();
+        opNode->operation = toOperator(op);
+        opNode->value = 0.0;
+        opNode->left = operand;
+        opNode->right = nullptr;
+        nodes.push(opNode);
+        return;
+    }
+
+    if (nodes.size() < 2) {
+        throw runtime_error("Malformed expression");
+    }
+
+    Node* right = nodes.top();
+    nodes.pop();
+    Node* left = nodes.top();
+    nodes.pop();
 
     Node* opNode = new Node();
     opNode->operation = toOperator(op);
-
+    opNode->value = 0.0;
     opNode->left = left;
     opNode->right = right;
 
     nodes.push(opNode);
 }
 
+/*
+* Private helper to run evaluation of nodes
+*/
+double evaluater(Node* node) {
+    if (!node) return 0.0;
+    if (!node->left && !node->right && node->operation == Operator::number) {
+        return node->value;
+    }
+
+    double leftVal = evaluater(node->left);
+    double rightVal = evaluater(node->right);
+
+    if (node->operation == Operator::add) {
+        return leftVal + rightVal;
+    }
+    if (node->operation == Operator::subtract) {
+        return leftVal - rightVal;
+    }
+    if (node->operation == Operator::multiply) {
+        return leftVal * rightVal;
+    }
+    if (node->operation == Operator::divide) {
+        return leftVal / rightVal;
+    }
+    if (node->operation == Operator::modulo) {
+        return fmod(leftVal, rightVal);
+    }
+    if (node->operation == Operator::absolute) {
+        return fabs(leftVal);
+    }
+    if (node->operation == Operator::square_root) {
+        return sqrt(leftVal);
+    }
+
+    return 0.0;
+}
+
+} // namespace
 
 /*
-* Private function to actually go through and build the expression tree from the string
+* Private function to insert node to correct spot with expected Operator
+*/
+bool CalcTree::insertNode(string value, Operator operation) {
+    Node* newNode = new Node();
+    newNode->operation = operation;
+    newNode->left = nullptr;
+    newNode->right = nullptr;
+    newNode->value = 0.0;
+    if (Operator::number == operation) {
+        newNode->value = stod(value);
+    }
+
+    if (root == nullptr) {
+        root = newNode;
+        return true;
+    }
+
+    queue<Node*> q;
+    q.push(root);
+
+    while (!q.empty()) {
+        Node* current = q.front();
+        q.pop();
+
+        if (current->left == nullptr) {
+            current->left = newNode;
+            return true;
+        }
+        q.push(current->left);
+
+        if (current->right == nullptr) {
+            current->right = newNode;
+            return true;
+        }
+        q.push(current->right);
+    }
+
+    destroyNodes(newNode);
+    return false;
+}
+
+/*
+* Private function to destroy a node and recursively call down left and right
+*/
+void CalcTree::destroy(Node* n) {
+    destroyNodes(n);
+}
+
+/*
+* CalcTree destructor
+*/
+CalcTree::~CalcTree() {
+    destroyNodes(root);
+    root = nullptr;
+}
+
+/*
+* Private function to go through and build the expression tree from the string
 */
 Node* CalcTree::buildTree(const string& expr) {
     stack<Node*> nodes;
     stack<char> ops;
 
-    for (size_t i = 0; i < expr.length(); ++i) {
-        if (isspace(expr[i])) continue;
+    try {
+        for (size_t i = 0; i < expr.length(); ++i) {
+            unsigned char ch = static_cast<unsigned char>(expr[i]);
+            if (isspace(ch)) continue;
 
-        if (isdigit(expr[i])) {
-            string num;
-            while(i < expr.length() && isdigit(expr[i])) {
-                num += expr[i++];
-            }
-            --i;
-            Node* tnode = new Node();
-            tnode->operation = Operator::number;
-            tnode->value = stod(num);
-            tnode->left = nullptr;
-            tnode->right = nullptr;
-            nodes.push(tnode);
-        } else if (expr[i] == '(') {
-            ops.push('(');
-        } else if (expr[i] == ')') {
-            while (!ops.empty() && ops.top() != '(') {
-                applyOp(nodes, ops);
-            }
-            if (!ops.empty()) ops.pop();
-        } else if (expr[i] == 'a') {
-            if (i + 2 < expr.length() && expr[i+1] == 'b' && expr[i+2] == 's') {
-                ops.push('|');
-                i+=2;
+            if (isdigit(ch)) {
+                string num;
+                while (i < expr.length() && isdigit(static_cast<unsigned char>(expr[i]))) {
+                    num += expr[i++];
+                }
+                --i;
+
+                Node* tnode = new Node();
+                tnode->operation = Operator::number;
+                tnode->value = stod(num);
+                tnode->left = nullptr;
+                tnode->right = nullptr;
+                nodes.push(tnode);
+            } else if (expr[i] == '(') {
+                ops.push('(');
+            } else if (expr[i] == ')') {
+                while (!ops.empty() && ops.top() != '(') {
+                    applyOp(nodes, ops);
+                }
+                if (ops.empty() || ops.top() != '(') {
+                    throw runtime_error("Mismatched closing parenthesis");
+                }
+                ops.pop();
+            } else if (expr[i] == 'a') {
+                if (i + 2 < expr.length() && expr[i + 1] == 'b' && expr[i + 2] == 's') {
+                    while (!ops.empty() && ops.top() != '(' && precedence(ops.top()) >= precedence('|')) {
+                        applyOp(nodes, ops);
+                    }
+                    ops.push('|');
+                    i += 2;
+                } else {
+                    throw invalid_argument("Unknown operand/function");
+                }
+            } else if (expr[i] == 's') {
+                if (i + 3 < expr.length() && expr[i + 1] == 'q' &&
+                    expr[i + 2] == 'r' && expr[i + 3] == 't') {
+                    while (!ops.empty() && ops.top() != '(' && precedence(ops.top()) >= precedence('@')) {
+                        applyOp(nodes, ops);
+                    }
+                    ops.push('@');
+                    i += 3;
+                } else {
+                    throw invalid_argument("Unknown operand/function");
+                }
+            } else if (isOperator(expr[i])) {
+                while (!ops.empty() && ops.top() != '(' && precedence(ops.top()) >= precedence(expr[i])) {
+                    applyOp(nodes, ops);
+                }
+                ops.push(expr[i]);
             } else {
-                cout << "Unknown operand UNKNOWN calculation (may be incorrect)" << endl;
-                return nullptr;
+                throw invalid_argument("Unknown operator or token");
             }
-        } else if (expr[i] == 's') {
-            if (i + 3 < expr.length() && expr[i+1] == 'q' && expr[i+2] == 'r' && expr[i+3] == 't') {
-                ops.push('@');
-                i+=3;
-            } else {
-                cout << "Unknown operand UNKNOWN calculation (may be incorrect)" << endl;
-                return nullptr;
-            }
-        } else {
-            while (!ops.empty() && precedence(ops.top()) >= precedence(expr[i])) {
-                applyOp(nodes, ops);
-            }
-            ops.push(expr[i]);
         }
-    }
-    while (!ops.empty()) {
-        applyOp(nodes, ops);
-    }
 
-    return nodes.top();
+        while (!ops.empty()) {
+            applyOp(nodes, ops);
+        }
+
+        if (nodes.size() != 1) {
+            throw runtime_error("Malformed expression");
+        }
+
+        return nodes.top();
+    } catch (...) {
+        drainNodeStack(nodes);
+        throw;
+    }
 }
 
 /*
 * Public function to build/parse the given expression
 */
 void CalcTree::build(const string& expr) {
+    destroyNodes(root);
+    root = nullptr;
+
     try {
-        root = new Node();
-        root = CalcTree::buildTree(expr);
-    } catch (invalid_argument& e) {
-        cout << "Error with invald argument (often missing closing bracket): " << e.what() << endl;
-    } catch (runtime_error& e) {
-        cout << "Error with input/parsing: " << e.what() << endl;
+        root = buildTree(expr);
+    } catch (...) {
+        destroyNodes(root);
+        root = nullptr;
+        throw;
     }
 }
 
 /*
-* Private function to in order print nodes
+* Private function to in-order print nodes
 */
 void CalcTree::printer(Node* curr) {
     if (curr == nullptr) {
@@ -211,57 +310,28 @@ void CalcTree::printer(Node* curr) {
     }
 
     printer(curr->left);
-    cout << "Operator: " << static_cast<int>(curr->operation) << " val: " << curr->value << endl;
+    cout << "Operator: " << static_cast<int>(curr->operation)
+         << " val: " << curr->value << '\n';
     printer(curr->right);
 }
 
 /*
-* Public function to print nodes in in order manner
+* Public function to print nodes in in-order manner
 */
 void CalcTree::printNodes() {
-    cout << "ROOT NUM: " << root->value << " OP: " << static_cast<int>(root->operation) << endl;
+    if (root == nullptr) {
+        cout << "(empty tree)\n";
+        return;
+    }
+    cout << "ROOT NUM: " << root->value
+         << " OP: " << static_cast<int>(root->operation) << '\n';
     printer(root);
-}
-
-/*
-* Private function to run evaluation of nodes
-*/
-double evaluater(Node* root) {
-    if (!root) return 0;
-    if (!root->left && !root->right && root->operation == Operator::number) return root->value;
-
-    double leftVal = evaluater(root->left);
-    double rightVal = evaluater(root->right);
-
-    if (root->operation == Operator::add) {
-        return leftVal + rightVal;
-    }
-    if (root->operation == Operator::subtract) {
-        return leftVal - rightVal;
-    }
-    if (root->operation == Operator::multiply) {
-        return leftVal * rightVal;
-    }
-    if (root->operation == Operator::divide) {
-        return leftVal / rightVal;
-    }
-    if (root->operation == Operator::modulo) {
-        return fmod(leftVal, rightVal);
-    }
-    if (root->operation == Operator::absolute) {
-        return abs(leftVal);
-    }
-    if (root->operation == Operator::square_root) {
-        return sqrt(leftVal);
-    }
-
-    return 0;
 }
 
 /*
 * Public function to evaluate equation
 */
 double CalcTree::evaluate() {
-   return evaluater(root);
+    return evaluater(root);
 }
 
