@@ -97,23 +97,6 @@ Operator toOperator(char c) {
     throw invalid_argument("Unknown Operator");
 }
 
-template <typename T>
-void tempor(stack<T> s) {
-    while(!s.empty()) {
-        cout << s.top() << " ";
-        s.pop();
-    }
-    cout << endl;
-}
-
-void temport(stack<Node *> nodes) {
-    while (!nodes.empty()) {
-        cout << nodes.top()->value << " ";
-        nodes.pop();
-    }
-    cout << endl;
-}
-
 /*
 * Function to apply operator when needed
 */
@@ -123,11 +106,6 @@ void applyOp(stack<Node*>& nodes, stack<char>& ops) {
             throw runtime_error("Malformed expression");
         }
     }
-
-    cout << "--------" << endl;
-    tempor(ops);
-    temport(nodes);
-    cout << endl;
 
     char op = ops.top();
     ops.pop();
@@ -147,10 +125,6 @@ void applyOp(stack<Node*>& nodes, stack<char>& ops) {
     opNode->right = right;
 
     nodes.push(opNode);
-
-    cout << "=====" << endl;
-    temport(nodes);
-    cout << endl;
 }
 
 
@@ -163,10 +137,6 @@ Node* CalcTree::buildTree(const string& expr) {
 
     for (size_t i = 0; i < expr.length(); ++i) {
         if (isspace(expr[i])) continue;
-
-        tempor(ops);
-        temport(nodes);
-        cout << endl;
 
         if (isdigit(expr[i])) {
             string num;
@@ -187,9 +157,14 @@ Node* CalcTree::buildTree(const string& expr) {
                 applyOp(nodes, ops);
             }
             if (!ops.empty()) ops.pop();
-        } else if (expr[i] == 'a' && expr[i+1] == 'b' && expr[i+2] == 's') {
-            ops.push('|');
-            i+=2;
+        } else if (expr[i] == 'a') {
+            if (i + 2 < expr.length() && expr[i+1] == 'b' && expr[i+2] == 's') {
+                ops.push('|');
+                i+=2;
+            } else {
+                cout << "Unknown operand UNKNOWN calculation (may be incorrect)" << endl;
+                return nullptr;
+            }
         } else {
             while (!ops.empty() && precedence(ops.top()) >= precedence(expr[i])) {
                 applyOp(nodes, ops);
