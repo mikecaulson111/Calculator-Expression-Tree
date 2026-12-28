@@ -79,7 +79,7 @@ int precedence(char op) {
 * Function to check if a character is an accepted operator
 */
 bool isOperator(char c) {
-    return c == '+' || c == '-' || c == '*' || c == '/';
+    return c == '+' || c == '-' || c == '*' || c == '/' || c == '%';
 }
 
 /*
@@ -92,8 +92,26 @@ Operator toOperator(char c) {
         case '*': return Operator::multiply;
         case '/': return Operator::divide;
         case '%': return Operator::modulo;
+        case '|': return Operator::absolute;
     }
     throw invalid_argument("Unknown Operator");
+}
+
+template <typename T>
+void tempor(stack<T> s) {
+    while(!s.empty()) {
+        cout << s.top() << " ";
+        s.pop();
+    }
+    cout << endl;
+}
+
+void temport(stack<Node *> nodes) {
+    while (!nodes.empty()) {
+        cout << nodes.top()->value << " ";
+        nodes.pop();
+    }
+    cout << endl;
 }
 
 /*
@@ -101,13 +119,25 @@ Operator toOperator(char c) {
 */
 void applyOp(stack<Node*>& nodes, stack<char>& ops) {
     if (ops.empty() || nodes.size() < 2) {
-        throw runtime_error("Malformed expression");
+        if (nodes.size() < 2 && ops.top() != '|') {
+            throw runtime_error("Malformed expression");
+        }
     }
+
+    cout << "--------" << endl;
+    tempor(ops);
+    temport(nodes);
+    cout << endl;
 
     char op = ops.top();
     ops.pop();
 
-    Node* right = nodes.top(); nodes.pop();
+    Node* right;
+    if (op == '|') {
+        right = nullptr;
+    } else {
+        right = nodes.top(); nodes.pop();
+    }
     Node* left = nodes.top(); nodes.pop();
 
     Node* opNode = new Node();
@@ -117,7 +147,12 @@ void applyOp(stack<Node*>& nodes, stack<char>& ops) {
     opNode->right = right;
 
     nodes.push(opNode);
+
+    cout << "=====" << endl;
+    temport(nodes);
+    cout << endl;
 }
+
 
 /*
 * Private function to actually go through and build the expression tree from the string
@@ -128,6 +163,10 @@ Node* CalcTree::buildTree(const string& expr) {
 
     for (size_t i = 0; i < expr.length(); ++i) {
         if (isspace(expr[i])) continue;
+
+        tempor(ops);
+        temport(nodes);
+        cout << endl;
 
         if (isdigit(expr[i])) {
             string num;
@@ -148,6 +187,9 @@ Node* CalcTree::buildTree(const string& expr) {
                 applyOp(nodes, ops);
             }
             if (!ops.empty()) ops.pop();
+        } else if (expr[i] == 'a' && expr[i+1] == 'b' && expr[i+2] == 's') {
+            ops.push('|');
+            i+=2;
         } else {
             while (!ops.empty() && precedence(ops.top()) >= precedence(expr[i])) {
                 applyOp(nodes, ops);
@@ -166,12 +208,14 @@ Node* CalcTree::buildTree(const string& expr) {
 * Public function to build/parse the given expression
 */
 void CalcTree::build(const string& expr) {
-    // if (root == nullptr) {
-    //         root = CalcTree::buildTree(expr);
-    // }
-
-    root = new Node();
-    root = CalcTree::buildTree(expr);
+    try {
+        root = new Node();
+        root = CalcTree::buildTree(expr);
+    } catch (invalid_argument& e) {
+        cout << "Error with invald argument (often missing closing bracket): " << e.what() << endl;
+    } catch (runtime_error& e) {
+        cout << "Error with input/parsing: " << e.what() << endl;
+    }
 }
 
 /*
@@ -219,6 +263,9 @@ double evaluater(Node* root) {
     }
     if (root->operation == Operator::modulo) {
         return fmod(leftVal, rightVal);
+    }
+    if (root->operation == Operator::absolute) {
+        return abs(leftVal);
     }
 
     return 0;
