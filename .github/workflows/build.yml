@@ -12,9 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build
-      - run: make clean && make all
+        run: make clean && make all
       - name: Run unit tests
-      - run: make test
+        run: make test
       - name: Run unit tests (ASan/UBSan)
-      - run: make test-asan
+        run: make test-asan
 
