@@ -93,6 +93,7 @@ Operator toOperator(char c) {
         case '/': return Operator::divide;
         case '%': return Operator::modulo;
         case '|': return Operator::absolute;
+        case '@': return Operator::square_root;
     }
     throw invalid_argument("Unknown Operator");
 }
@@ -102,7 +103,7 @@ Operator toOperator(char c) {
 */
 void applyOp(stack<Node*>& nodes, stack<char>& ops) {
     if (ops.empty() || nodes.size() < 2) {
-        if (nodes.size() < 2 && ops.top() != '|') {
+        if (nodes.size() < 2 && (ops.top() != '|' && ops.top() != '@')) {
             throw runtime_error("Malformed expression");
         }
     }
@@ -111,7 +112,7 @@ void applyOp(stack<Node*>& nodes, stack<char>& ops) {
     ops.pop();
 
     Node* right;
-    if (op == '|') {
+    if (op == '|' || op == '@') {
         right = nullptr;
     } else {
         right = nodes.top(); nodes.pop();
@@ -161,6 +162,14 @@ Node* CalcTree::buildTree(const string& expr) {
             if (i + 2 < expr.length() && expr[i+1] == 'b' && expr[i+2] == 's') {
                 ops.push('|');
                 i+=2;
+            } else {
+                cout << "Unknown operand UNKNOWN calculation (may be incorrect)" << endl;
+                return nullptr;
+            }
+        } else if (expr[i] == 's') {
+            if (i + 3 < expr.length() && expr[i+1] == 'q' && expr[i+2] == 'r' && expr[i+3] == 't') {
+                ops.push('@');
+                i+=3;
             } else {
                 cout << "Unknown operand UNKNOWN calculation (may be incorrect)" << endl;
                 return nullptr;
@@ -241,6 +250,9 @@ double evaluater(Node* root) {
     }
     if (root->operation == Operator::absolute) {
         return abs(leftVal);
+    }
+    if (root->operation == Operator::square_root) {
+        return sqrt(leftVal);
     }
 
     return 0;
