@@ -1,11 +1,7 @@
-#include <string>
-
-
 #ifndef CALCULATOR_HPP
 #define CALCULATOR_HPP
 
-using namespace std;
-
+#include <string>
 
 enum class Operator {
     INVALID,
@@ -24,26 +20,29 @@ enum class Operator {
 
 struct Node {
     Operator operation = Operator::INVALID;
-    int value = -1;
-    Node* left;
-    Node* right;
+    int value = -1.0;
+    Node* left = nullptr;
+    Node* right = nullptr;
 };
 
 class CalcTree {
     private:
-        Node* root;
+        Node* root = nullptr;
 
         void printer(Node* curr);
         void destroy(Node* curr);
+        bool insertNode(std::string value, Operator operation);
+        Node* buildTree(const std::string& expr);
 
     public:
-        CalcTree() : root(nullptr) {}; // constructor
+        CalcTree() = default; // constructor
         ~CalcTree(); // destructor
 
+        CalcTree(const CalcTree&) = delete;
+        CalcTree& operator=(const CalcTree&) = delete;
+
         // Public interface
-        bool insertNode(string value, Operator operation);
-        Node* buildTree(const string& expr);
-        void build(const string& expr);
+        void build(const std::string& expr);
         double evaluate();
         void printNodes();
 
@@ -51,7 +50,7 @@ class CalcTree {
 
 
 
-bool parseInput(string input, Node* root); // will return true if parsed correctly, false otherwise
+bool parseInput(std::string input, Node* root); // will return true if parsed correctly, false otherwise
 
 
 #endif /* CALCULATOR_HPP */
