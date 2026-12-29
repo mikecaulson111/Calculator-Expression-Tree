@@ -10,8 +10,19 @@ namespace {
 
     void expect_near(const std::string& name, double actual, double expected, double eps = 1e-9) {
         if (std::isnan(actual) || std::fabs(actual-expected) > eps) {
-            std::cerr << "[FAIL] " << name << ": expected " << expected << ", got " << actual << "\n";
+            std::cerr << color::red << "[FAIL] " << color::reset << name << ": expected " << expected << ", got " << actual << "\n";
             ++g_failures;
+        }
+    }
+
+    template <typename Fn>
+    void expect_throws(const std::string& name, Fn&& fn) {
+        try {
+            fn();
+            std::cerr << color::red << "[FAIL] " << color::reset << name << " expected: exception\n";
+            ++g_failures;
+        } catch (const std::exception&) {
+            // Expected
         }
     }
 
@@ -19,17 +30,6 @@ namespace {
         CalcTree tree;
         tree.build(expr);
         return tree.evaluate();
-    }
-
-    template <typename Fn>
-    void expect_throws(const std::string& name, Fn&& fn) {
-        try {
-            fn();
-            std::cerr << "[FAIL] " << name << " expected: exception\n";
-            ++g_failures;
-        } catch (const std::exception&) {
-            // Expected
-        }
     }
 
     void test_basic_ops() {
@@ -44,6 +44,8 @@ namespace {
         expect_near("2+3*4", eval_expr("2+3*4"), 14.0);
         expect_near("(2+3)*4", eval_expr("(2+3)*4"), 20.0);
         expect_near("whitespace", eval_expr("    5  +      7 "), 12.0);
+        expect_near("sqrt(169)" , eval_expr("sqrt(169)"), 13.0);
+        expect_near("1+abs(0-100)", eval_expr("1+abs(0-100)"), 101.0);
     }
 
     void test_function_and_rebuild() {
@@ -61,12 +63,13 @@ namespace {
         expect_throws("empty parens", [] { eval_expr("()"); });
         expect_throws("unclosed parens", [] { eval_expr("(5+7"); });
         expect_throws("unknown token", [] { eval_expr("abc"); });
+        expect_throws("incomplete operator", [] { eval_expr("1+sq45"); });
     }
 
     void test_edge_cases() {
         double div_zero = eval_expr("10/0");
         if (!std::isinf(div_zero)) {
-            std::cerr << "[FAIL] 10/0: expected inf, got " << div_zero << "\n";
+            std::cerr << color::red << "[FAIL] 10/0: expected inf, got " << color::reset << div_zero << "\n";
             ++g_failures;
         }
     }
@@ -81,11 +84,11 @@ int main() {
     test_invalid_expressions();
 
     if (g_failures > 0) {
-        std::cerr << g_failures << " test(s) failed.\n";
+        std::cerr << color::red << g_failures << " test(s) failed.\n" << color::reset;
         return 1;
     }
 
-    std::cout << "All CalcTree tests passed.\n";
+    std::cout << "All CalcTree tests" << color::green << " passed.\n" << color::reset;
 
     return 0;
 }
