@@ -24,7 +24,11 @@ int main() {
 
         CalcTree* tree = new CalcTree();
 
-        tree->build(input);
+        try {
+            tree->build(input);
+        } catch (...) {
+            cerr << color::red << "Failed Execution" << color::reset << "\n";
+        }
 
         cout << "This is the evaluate: " << tree->evaluate() << endl;
 

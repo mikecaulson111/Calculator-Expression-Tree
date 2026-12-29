@@ -279,10 +279,17 @@ Node* CalcTree::buildTree(const string& expr) {
         }
 
         return nodes.top();
+    } catch (const invalid_argument& e) {
+        cerr << color::red << "Invalid Argument: " << color::reset << e.what() << endl;
+    } catch (const runtime_error& e) {
+        cerr << color::red << "Runtime Error: " << color::reset << e.what() << endl;
     } catch (...) {
         drainNodeStack(nodes);
         throw;
     }
+
+    drainNodeStack(nodes);
+    return nullptr;
 }
 
 /*
