@@ -283,6 +283,9 @@ Node* CalcTree::buildTree(const string& expr) {
         drainNodeStack(nodes);
         throw;
     }
+
+    drainNodeStack(nodes);
+    return nullptr;
 }
 
 /*
