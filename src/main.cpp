@@ -26,6 +26,10 @@ int main() {
 
         try {
             tree->build(input);
+        } catch (const invalid_argument& e) {
+            cerr << color::red << "Invalid Argument: " << color::reset << e.what() << endl;
+        } catch (const runtime_error& e) {
+            cerr << color::red << "Runtime Error: " << color::reset << e.what() << endl;
         } catch (...) {
             cerr << color::red << "Failed Execution" << color::reset << "\n";
         }
