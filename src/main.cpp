@@ -1,12 +1,15 @@
 #include <iostream>
 #include <string>
 #include "calculator.hpp"
+#include "matrix/matrix.hpp"
 
 using namespace std;
 
 bool checkInputForQuit(string input) {
     if (input == "q" || input == "Q" || input == "quit") {
         return true;
+    } else if (input == "m") {
+        matrixMain();
     }
     return false;
 }
