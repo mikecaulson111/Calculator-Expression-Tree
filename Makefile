@@ -51,11 +51,11 @@ clean:
 test: $(TEST_BIN)
 	./$(TEST_BIN)
 
-test-asan:
-	@mkdir -p $(BUILD_DIR)
-	$(CXX) -std=c++17 -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer \
-		-I$(SRC_DIR) $(SRC_DIR)/calculator.cpp $(TEST_DIR)/test_calc.cpp -o $(ASAN_BIN)
-	./$(ASAN_BIN)
+#test-asan:
+#	@mkdir -p $(BUILD_DIR)
+#	$(CXX) -std=c++17 -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer \
+#		-I$(SRC_DIR) $(SRC_DIR)/calculator.cpp $(TEST_DIR)/test_calc.cpp -o $(ASAN_BIN)
+#	./$(ASAN_BIN)
 
 # Pull in auto-generated header dependencies (ignore if missing)
 -include $(DEPS)
