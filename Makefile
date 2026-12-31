@@ -9,8 +9,8 @@ TEST_BIN        := $(BUILD_DIR)/test_calc
 ASAN_BIN        := $(BUILD_DIR)/test_calc_asan
 
 SRCS := main.cpp calculator.cpp matrix/matrix.cpp
-LIB_SRCS := calculator.cpp
-TEST_SRCS := test_calc.cpp
+LIB_SRCS := calculator.cpp matrix/matrix.cpp
+TEST_SRCS := test_calc.cpp test_main.cpp test_matrix.cpp
 
 
 OBJS := $(SRCS:%.cpp=$(BUILD_DIR)/%.o)

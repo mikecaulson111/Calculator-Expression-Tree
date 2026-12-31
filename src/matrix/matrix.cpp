@@ -8,7 +8,7 @@
 
 using Matrix = std::vector<std::vector<double>>;
 
-Matrix readMatrix(std::size_t rows, std::size_t cols) {
+Matrix readMatrix(std::size_t rows, std::size_t cols, std::istream& in) {
     Matrix mat(rows, std::vector<double>(cols));
     std::string line;
 
@@ -16,7 +16,7 @@ Matrix readMatrix(std::size_t rows, std::size_t cols) {
         while (true) {
             std::cout << "Row " << (i + 1) << " (" << cols << " values):\n";
 
-            if (!std::getline(std::cin, line)) {
+            if (!std::getline(in, line)) {
                 throw std::runtime_error("Unexpected end of input");
             }
 

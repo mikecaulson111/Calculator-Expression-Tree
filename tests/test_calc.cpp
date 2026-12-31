@@ -4,6 +4,7 @@
 #include <string>
 
 #include "calculator.hpp"
+#include "test_main.hpp"
 
 namespace {
     int g_failures = 0;
@@ -76,7 +77,7 @@ namespace {
 }
 
 
-int main() {
+int calc_test_main() {
     test_basic_ops();
     test_precedence_and_parenthesis();
     test_function_and_rebuild();
