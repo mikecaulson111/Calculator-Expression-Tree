@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "vectors/vectors.hpp"
 #include "matrix.hpp"
 
 using Matrix = std::vector<std::vector<double>>;
@@ -86,12 +87,6 @@ void printMatrix(const Matrix &mat) {
         std::cout << "-";
     }
     std::cout << std::endl;
-}
-
-void printVector(const std::vector<double> &vect) {
-    for (std::size_t i = 0; i < vect.size(); i++) {
-        std::cout << std::right << std::setw(8) << vect.at(i) << std::endl;
-    }
 }
 
 int matrixMain() {

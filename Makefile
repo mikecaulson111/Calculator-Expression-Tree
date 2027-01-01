@@ -5,12 +5,12 @@ BUILD_DIR       := build
 TEST_DIR        := tests
 CXXFLAGS	:= -std=c++17 -Wall -Wextra -Wpedantic -g -I$(SRC_DIR)
 TARGET		:= $(BUILD_DIR)/calc
-TEST_BIN        := $(BUILD_DIR)/test_calc
-ASAN_BIN        := $(BUILD_DIR)/test_calc_asan
+TEST_BIN        := $(BUILD_DIR)/test
+ASAN_BIN        := $(BUILD_DIR)/test
 
-SRCS := main.cpp calculator.cpp matrix/matrix.cpp
-LIB_SRCS := calculator.cpp matrix/matrix.cpp
-TEST_SRCS := test_calc.cpp test_main.cpp test_matrix.cpp
+SRCS := main.cpp calculator.cpp matrix/matrix.cpp vectors/vectors.cpp
+LIB_SRCS := calculator.cpp matrix/matrix.cpp vectors/vectors.cpp
+TEST_SRCS := test_calc.cpp test_main.cpp test_matrix.cpp test_vectors.cpp
 
 
 OBJS := $(SRCS:%.cpp=$(BUILD_DIR)/%.o)
