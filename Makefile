@@ -3,7 +3,7 @@ CXX		:= g++
 SRC_DIR         := src
 BUILD_DIR       := build
 TEST_DIR        := tests
-CXXFLAGS	:= -std=c++17 -Wall -Wextra -Wpedantic -g -I$(SRC_DIR)
+CXXFLAGS	:= -std=c++20 -Wall -Wextra -Wpedantic -g -I$(SRC_DIR)
 TARGET		:= $(BUILD_DIR)/calc
 TEST_BIN        := $(BUILD_DIR)/test
 ASAN_BIN        := $(BUILD_DIR)/test

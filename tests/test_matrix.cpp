@@ -1,13 +1,7 @@
-#include <cmath>
-#include <iostream>
-#include <stdexcept>
 #include <string>
 #include <sstream>
 
-#include "utils.hpp"
 #include "test_main.hpp"
-#include "calculator.hpp"
-#include "vectors/vectors.hpp"
 #include "matrix/matrix.hpp"
 
 namespace {
@@ -15,8 +9,10 @@ namespace {
     
     void test_Matrix() {
         std::istringstream input("5 7\n6 8");
+        std::istringstream bad_input("5 7\n3");
         Matrix expected{{5,7},{6,8}};
         expect_Matrix_near(g_failures, "2x2 Matrix", readMatrix(2, 2, input), expected);
+        expect_throws(g_failures, "matrix is not square", [&] { readMatrix(2, 2, bad_input); });
     }
 
     void test_applyMatrix() {
