@@ -1,6 +1,5 @@
 #include <iostream>
 #include <iomanip>
-#include <ratio>
 #include <stdexcept>
 #include <vector>
 

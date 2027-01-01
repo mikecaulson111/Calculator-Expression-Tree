@@ -43,4 +43,7 @@ Thumbs.db
 *.exe
 build/
 
+*.clangd
+compile_commands.json
+
 /calc
