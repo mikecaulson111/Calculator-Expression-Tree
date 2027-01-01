@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include "utils.hpp"
 #include "calculator.hpp"
 #include "matrix/matrix.hpp"
 

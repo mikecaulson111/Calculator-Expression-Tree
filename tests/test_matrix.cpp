@@ -4,6 +4,7 @@
 #include <string>
 #include <sstream>
 
+#include "utils.hpp"
 #include "test_main.hpp"
 #include "calculator.hpp"
 #include "matrix/matrix.hpp"
@@ -35,7 +36,7 @@ namespace {
         }
 
         for (std::size_t i = 0; i < actual.size(); i++) {
-            bool vec_val = expect_vector_near("Vector equal row: " + i, actual.at(i), expected.at(i));
+            expect_vector_near("Vector equal row: " + i, actual.at(i), expected.at(i), eps);
         }
     }
 
@@ -63,15 +64,17 @@ namespace {
 
         expect_vector_near("applymatrix", applyMatrix(readMatrix(2, 2, input), vect), expected);
     }
+
+    void test_print_Matrix() {
+        std::istringstream input("5 7\n6 8");
+        printMatrix(readMatrix(2,2, input));
+    }
 }
 
 int matrix_test_main() {
     test_Matrix();
     test_applyMatrix();
-    if (0 < g_failures) {
-        std::cerr << " Failed tests " << std::endl;
-    } else {
-        std::cout << "Succeeded tests" << std::endl;
-    }
+    test_print_Matrix();
+    print_result("Matrix", g_failures);
     return 0;
 }
