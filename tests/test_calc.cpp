@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <string>
 
+#include "utils.hpp"
 #include "calculator.hpp"
+#include "test_main.hpp"
 
 namespace {
     int g_failures = 0;
@@ -76,19 +78,14 @@ namespace {
 }
 
 
-int main() {
+int calc_test_main() {
     test_basic_ops();
     test_precedence_and_parenthesis();
     test_function_and_rebuild();
     test_edge_cases();
     test_invalid_expressions();
 
-    if (g_failures > 0) {
-        std::cerr << color::red << g_failures << " test(s) failed.\n" << color::reset;
-        return 1;
-    }
-
-    std::cout << "All CalcTree tests" << color::green << " passed.\n" << color::reset;
+    print_result("Calculator", g_failures);
 
     return 0;
 }
