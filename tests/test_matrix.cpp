@@ -7,6 +7,7 @@
 #include "utils.hpp"
 #include "test_main.hpp"
 #include "calculator.hpp"
+#include "vectors/vectors.hpp"
 #include "matrix/matrix.hpp"
 
 namespace {
@@ -69,6 +70,16 @@ namespace {
         std::istringstream input("5 7\n6 8");
         printMatrix(readMatrix(2,2, input));
     }
+
+    void test_vectors() {
+        double actual = vectors_dot(std::vector<double>{1,2}, std::vector<double>{3,4});
+        double expected = 11.0;
+        if (std::fabs(actual-expected) > 1e-9) {
+            std::cerr << "FAILED THE VECTOR " << expected << " but got " << actual << std::endl;
+        } else {
+            std::cout << "SUCCESS for VECTOR" << std::endl;
+        }
+    }
 }
 
 int matrix_test_main() {
@@ -76,5 +87,6 @@ int matrix_test_main() {
     test_applyMatrix();
     test_print_Matrix();
     print_result("Matrix", g_failures);
+    test_vectors();
     return 0;
 }

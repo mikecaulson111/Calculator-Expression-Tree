@@ -5,4 +5,8 @@
 
 void printVector(const std::vector<double>& vect);
 
+double vectors_dot(const std::vector<double>& vect1, const std::vector<double>& vect2);
+
+std::vector<std::vector<double>> vectors_cross(const std::vector<double>& vect1, const std::vector<double>& vect2);
+
 #endif /* VECTORS_HPP */
