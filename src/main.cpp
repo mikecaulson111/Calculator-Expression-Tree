@@ -49,10 +49,11 @@ int main() {
         } else if (choice == 2) {
             vector_enter();
         } else if (choice == 3) {
-            // matrix_enter();
+            matrix_enter();
         }
     }
 
     cout << "Thank you for using my app!\n";
     return 0;
 }
+

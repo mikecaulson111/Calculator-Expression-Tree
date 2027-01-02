@@ -13,11 +13,12 @@ void printVector(const std::vector<double> &vect) {
     }
 }
 
-std::vector<double> get_vector() {
+std::vector<double> get_vector(int n) {
     std::vector<double> ret;
     std::string input;
     std::cout << "\nNew vector:\n";
-    while (true) {
+    int i = 0;
+    while (i < n) {
         input = "";
         std::cout << "Please enter the next number in the vector (or press enter to signify vector is done):\nInput: ";
         std::getline(std::cin, input);
@@ -26,6 +27,7 @@ std::vector<double> get_vector() {
         }
 
         ret.push_back(get_double(input));
+        i++;
     }
     return ret;
 }

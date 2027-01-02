@@ -15,5 +15,7 @@ void printVector(const std::vector<double> &vect);
 
 int matrixMain();
 
+void matrix_enter();
+
 #endif /* MATRIX_HPP */
 

@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "utils.hpp"
 #include "vectors/vectors.hpp"
 #include "matrix.hpp"
 
@@ -119,3 +120,44 @@ int test() {
     std::vector<double> error_vect = applyMatrix(mat,thowing_error);
     return 0;
 }
+
+void matrix_enter() {
+    std::string input;
+    int choice = 0;
+    std::cout << "\n\nPlease choose an option from below to do with Matrices\n";
+    std::cout << "[1] Apply Matrix to Vector\n";
+    std::cout << "[2] Print a nxm matrix\n";
+    std::cout << "[3] Return to Main Menu\nInput: ";
+    std::getline(std::cin, input);
+    choice = get_int(input);
+    if (choice == 3) {
+        return;
+    }
+
+    if (choice == 1) {
+        int n = 0;
+        std::cout << "Please enter the square dimension of your matrix/vector: n (in nxn):\nInput: ";
+        std::getline(std::cin, input);
+        n = get_int(input);
+        std::cout << "Now enter the values for your matrix:\n";
+        Matrix mat = readMatrix(n, n);
+        std::vector<double> vect = get_vector(n);
+        std::vector<double> res = applyMatrix(mat, vect);
+        std::cout << "Applying that matrix to the vector provided results in a vector:\n";
+        printVector(res);
+    } else if (choice == 2) {
+        int n = 0;
+        int m = 0;
+        std::cout << "Please enter the first dimension for your matrix: n (in nxm):\nInput: ";
+        std::getline(std::cin, input);
+        n = get_int(input);
+        std::cout << "Please enter the second dimension for your matrix: m (in nxm):\nInput: ";
+        std::getline(std::cin, input);
+        m = get_int(input);
+        Matrix mat = readMatrix(n, m);
+
+        std::cout << "Entered Matrix:\n";
+        printMatrix(mat);
+    }
+}
+
