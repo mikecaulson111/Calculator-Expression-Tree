@@ -8,8 +8,8 @@ TARGET		:= $(BUILD_DIR)/calc
 TEST_BIN        := $(BUILD_DIR)/test
 ASAN_BIN        := $(BUILD_DIR)/test
 
-SRCS := main.cpp calculator.cpp matrix/matrix.cpp vectors/vectors.cpp
-LIB_SRCS := calculator.cpp matrix/matrix.cpp vectors/vectors.cpp
+SRCS := main.cpp calculator.cpp matrix/matrix.cpp vectors/vectors.cpp utils.cpp
+LIB_SRCS := calculator.cpp matrix/matrix.cpp vectors/vectors.cpp utils.cpp
 TEST_SRCS := test_calc.cpp test_main.cpp test_matrix.cpp test_vectors.cpp
 
 

@@ -1,6 +1,8 @@
 #ifndef UTILS_HPP
 #define UTILS_HPP
 
+#include <string>
+
 namespace color {
     inline constexpr std::string_view reset   = "\033[0m";
     inline constexpr std::string_view red     = "\033[31m";
@@ -11,5 +13,9 @@ namespace color {
     inline constexpr std::string_view cyan    = "\033[36m";
     inline constexpr std::string_view bold    = "\033[1m";
 }
+
+int get_int(const std::string& s);
+
+double get_double(const std::string& s);
 
 #endif /* UTILS_HPP */

@@ -2,13 +2,32 @@
 #include <iomanip>
 #include <stdexcept>
 #include <vector>
+#include <string>
 
+#include "utils.hpp"
 #include "vectors.hpp"
 
 void printVector(const std::vector<double> &vect) {
     for (std::size_t i = 0; i < vect.size(); i++) {
         std::cout << std::right << std::setw(8) << vect.at(i) << std::endl;
     }
+}
+
+std::vector<double> get_vector() {
+    std::vector<double> ret;
+    std::string input;
+    std::cout << "\nNew vector:\n";
+    while (true) {
+        input = "";
+        std::cout << "Please enter the next number in the vector (or press enter to signify vector is done):\nInput: ";
+        std::getline(std::cin, input);
+        if (input == "") {
+            break;
+        }
+
+        ret.push_back(get_double(input));
+    }
+    return ret;
 }
 
 double vectors_dot(const std::vector<double>& vect1, const std::vector<double>& vect2) {
@@ -48,3 +67,34 @@ std::vector<double> vectors_cross(const std::vector<double> &vect1, const std::v
     return ret;
 
 }
+
+void vector_enter() {
+    std::string input;
+    int choice = 0;
+    std::cout << "\n\nPlease enter what operation you would like to perform with vectors\n";
+    std::cout << "[1] Vector Dot Product\n";
+    std::cout << "[2] Vector Cross Product\n";
+    std::cout << "[3] Back to Main Menu\n";
+    std::cout << "Input: ";
+    std::getline(std::cin, input);
+    try {
+        choice = stoi(input);
+    } catch (std::exception& e) {
+        std::cerr << "Error from input: " << e.what() << "\n";
+    }
+
+    if (choice == 1) {
+        std::vector<double> vect1 = get_vector();
+        std::vector<double> vect2 = get_vector();
+
+        int result = vectors_dot(vect1, vect2);
+
+        std::cout << "Entered vectors:\n";
+        printVector(vect1);
+        printVector(vect2);
+
+        std::cout << "Here is the result of the dot product: " << result << "\n";
+    }
+    return;
+}
+

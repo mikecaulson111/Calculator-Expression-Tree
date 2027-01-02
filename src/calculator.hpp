@@ -52,5 +52,7 @@ class CalcTree {
 
 bool parseInput(std::string input, Node* root); // will return true if parsed correctly, false otherwise
 
+void caluclator_enter();
+
 
 #endif /* CALCULATOR_HPP */

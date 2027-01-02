@@ -9,4 +9,6 @@ double vectors_dot(const std::vector<double>& vect1, const std::vector<double>& 
 
 std::vector<double> vectors_cross(const std::vector<double>& vect1, const std::vector<double>& vect2);
 
+void vector_enter();
+
 #endif /* VECTORS_HPP */

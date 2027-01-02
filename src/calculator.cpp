@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include "calculator.hpp"
+#include "utils.hpp"
 
 using namespace std;
 
@@ -336,5 +337,27 @@ void CalcTree::printNodes() {
 */
 double CalcTree::evaluate() {
     return evaluater(root);
+}
+
+void caluclator_enter() {
+    string input;
+    cout << "Please enter the equation to evaluate: ";
+    getline(cin, input, '\n');
+
+    CalcTree* tree = new CalcTree();
+
+    try {
+        tree->build(input);
+    } catch (const invalid_argument& e) {
+        std::cerr << color::red << "Invalid Argument: " << color::reset << e.what() << std::endl;
+    } catch (const runtime_error& e) {
+        std::cerr << color::red << "Runtime Error: " << color::reset << e.what() << std::endl;
+    } catch (...) {
+        std::cerr << color::red << "Failed Execution" << color::reset << "\n";
+    }
+
+    std::cout << "This is the evaluate: " << tree->evaluate() << std::endl;
+
+    delete tree;
 }
 

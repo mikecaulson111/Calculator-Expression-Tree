@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
-#include "utils.hpp"
 #include "calculator.hpp"
+#include "vectors/vectors.hpp"
 #include "matrix/matrix.hpp"
 
 using namespace std;
@@ -15,32 +15,44 @@ bool checkInputForQuit(string input) {
     return false;
 }
 
+int get_menu_option() {
+    string input;
+    int choice = 0;
+    cout << "\n\n\nPlease choose an option from below:\n";
+    cout << "[1] Calculator - input equation and get result\n";
+    cout << "[2] Vector Operations\n";
+    cout << "[3] Matrix Operations\n";
+    cout << "[4] Quit\n";
+    cout << "Input: ";
+    getline(cin, input);
+    try {
+        choice = stoi(input);
+    } catch (exception& e) {
+        cerr << "Error: " << e.what() << endl;
+    }
+
+    return choice;
+}
+
 int main() {
     cout << "Welcome to my simple calculator, I have created this with 5 operations, + - * / % as well as brackets, enjoy!" << endl;
+    int choice = 0;
     while (true) {
-        string input;
-        cout << "Please enter the equation to evaluate: ";
-        getline(cin, input, '\n');
+        choice = get_menu_option();
 
-        if (checkInputForQuit(input)) {
+        if (choice == 4) {
             break;
         }
 
-        CalcTree* tree = new CalcTree();
-
-        try {
-            tree->build(input);
-        } catch (const invalid_argument& e) {
-            cerr << color::red << "Invalid Argument: " << color::reset << e.what() << endl;
-        } catch (const runtime_error& e) {
-            cerr << color::red << "Runtime Error: " << color::reset << e.what() << endl;
-        } catch (...) {
-            cerr << color::red << "Failed Execution" << color::reset << "\n";
+        if (choice == 1) {
+            caluclator_enter();
+        } else if (choice == 2) {
+            vector_enter();
+        } else if (choice == 3) {
+            // matrix_enter();
         }
-
-        cout << "This is the evaluate: " << tree->evaluate() << endl;
-
-        delete tree;
     }
+
+    cout << "Thank you for using my app!\n";
     return 0;
 }
